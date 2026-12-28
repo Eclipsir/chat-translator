@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Chat Translator</string>
+    <string name="translate">Translate</string>
+    <string name="why">Reads the messages on screen in Discord only, and shows translations over them. Translation happens on this phone.</string>
+</resources>
