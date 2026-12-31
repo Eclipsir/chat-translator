@@ -170,7 +170,7 @@ public class OverlayService extends AccessibilityService {
         Long f = failed.get(text);
         if (done.containsKey(text) || busy.contains(text) || (f != null && SystemClock.elapsedRealtime() - f < 30000)) return;
         busy.add(text);
-        Translate.run(text, to, (out, err) -> {
+        Translate.run(this, text, to, (out, err) -> {
             busy.remove(text);
             if (!to.equals(language)) return;
             if (err != null) { failed.put(text, SystemClock.elapsedRealtime()); error = err; }
@@ -198,13 +198,13 @@ public class OverlayService extends AccessibilityService {
     }
 
     private void fillList(List<String[]> rows) {
-        StringBuilder sig = new StringBuilder(String.valueOf(error));
+        StringBuilder sig = new StringBuilder(error + status());
         for (String[] r : rows) sig.append('\n').append(r[0]);
         if (sig.toString().equals(listShown)) return;
         listShown = sig.toString();
         list.removeAllViews();
         if (error != null) list.addView(line(error, 14, 0xFFFFC27A));
-        if (rows.isEmpty()) list.addView(line("Nothing to translate on this screen.", 15, LIGHT));
+        if (rows.isEmpty()) list.addView(line(status(), 15, LIGHT));
         for (String[] r : rows) {
             list.addView(line(r[0], 16, LIGHT));
             TextView o = line(r[1], 13, 0xFFA9BDBA);
@@ -212,6 +212,14 @@ public class OverlayService extends AccessibilityService {
             list.addView(o);
         }
         panel.post(() -> panel.fullScroll(View.FOCUS_DOWN));
+    }
+
+    private String status() {
+        int waiting = 0;
+        for (Item it : items) if (busy.contains(it.text)) waiting++;
+        if (items.isEmpty()) return "No messages found on this screen.";
+        return "Read " + items.size() + " pieces of text. "
+                + (waiting > 0 ? waiting + " still translating." : "None needed translating to " + Translate.name(language) + ".");
     }
 
     private TextView line(String s, int sp, int color) {

@@ -19,7 +19,7 @@ public class SelectedTextActivity extends Activity {
         v.setText("Translating…");
         setContentView(v);
         if (in == null) { finish(); return; }
-        Translate.run(in.toString(), fixed ? Translate.to(this) : Translate.reply(this), (out, err) -> {
+        Translate.run(this, in.toString(), fixed ? Translate.to(this) : Translate.reply(this), (out, err) -> {
             if (isFinishing()) return;
             if (out == null) v.setText(err != null ? err : "This is already in that language, or it's too short to tell.");
             else if (fixed) v.setText(out);

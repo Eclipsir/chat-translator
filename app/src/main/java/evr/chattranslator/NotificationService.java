@@ -30,7 +30,7 @@ public class NotificationService extends NotificationListenerService {
         String body = text.toString(), key = sbn.getKey();
         last.put(key, body);
         CharSequence title = n.extras.getCharSequence(Notification.EXTRA_TITLE);
-        Translate.run(body, Translate.to(this), (out, err) -> {
+        Translate.run(this, body, Translate.to(this), (out, err) -> {
             if (out == null || !body.equals(last.get(key))) return;
             NotificationManager nm = getSystemService(NotificationManager.class);
             // Silent: Discord's own notification already made the sound.

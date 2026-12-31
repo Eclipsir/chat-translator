@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">Chat Translator</string>
     <string name="translate">Translate</string>
-    <string name="why">Reads the messages on screen in Discord only, and shows translations over them. Translation happens on this phone.</string>
+    <string name="why">Reads the messages on screen in Discord only, and shows translations over them. Messages may be sent to an online translator unless you turn off the online backup in the app.</string>
 </resources>

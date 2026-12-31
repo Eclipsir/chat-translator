@@ -1,6 +1,6 @@
 # Chat Translator
 
-Android app (Android 10+) that translates Discord messages on the phone, over the normal Discord app. Uses Google ML Kit, so there is no API key and no fee.
+Android app (Android 10+) that translates Discord messages on the phone, over the normal Discord app. Uses Google ML Kit on the phone, with a keyless online backup (Google Translate, then MyMemory) that can be turned off. No API key and no fee.
 
 ## Build it
 

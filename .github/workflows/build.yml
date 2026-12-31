@@ -10,8 +10,25 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      - uses: actions/cache@v4   # same signature every build, so updates install over the old app
+        with: { path: ~/.android/debug.keystore, key: debug-keystore-v1 }
       - run: gradle :app:assembleDebug --no-daemon
       - run: |
           cp app/build/outputs/apk/debug/app-debug.apk chat-translator.apk
           gh release create "build-${{ github.run_number }}" chat-translator.apk --target "$GITHUB_SHA" --title "Build ${{ github.run_number }}" --notes "Download chat-translator.apk on your phone."
         env: { GH_TOKEN: '${{ github.token }}' }
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: gradle :app:connectedDebugAndroidTest -Pemulator --no-daemon; R=$?; adb logcat -d -s TrTest ChatTranslator AndroidRuntime:E; exit $R

@@ -21,7 +21,6 @@ import android.widget.TextView;
 import com.google.mlkit.nl.translate.TranslateLanguage;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class MainActivity extends Activity {
     private LinearLayout page;
@@ -38,7 +37,7 @@ public class MainActivity extends Activity {
         setContentView(s);
 
         text("Chat Translator", 26);
-        text("Translates Discord messages on this phone. The first time it sees a language, it downloads it once.", 15);
+        text("Translates Discord messages. It downloads each language once, then translates on this phone.", 15);
 
         text("Try it", 19);
         EditText box = new EditText(this);
@@ -46,9 +45,11 @@ public class MainActivity extends Activity {
         page.addView(box);
         TextView out = new TextView(this);
         button("Translate", v -> {
-            out.setText("Translating… the first time can take a minute.");
-            Translate.run(box.getText().toString(), Translate.to(this), (t, err) ->
-                    out.setText(t != null ? t : err != null ? err : "Already in your language, or too short to tell."));
+            out.setText("Translating…");
+            Translate.run(this, box.getText().toString(), Translate.to(this), (t, err) ->
+                    out.setText(t != null ? t : err != null ? err : Translate.lastDetected == null
+                            ? "Type a few words first." : "This looks like " + name(Translate.lastDetected)
+                            + ", which is the language you translate to. Change it under Languages."));
         });
         out.setTextSize(17);
         page.addView(out);
@@ -74,6 +75,8 @@ public class MainActivity extends Activity {
 
         toggle("inline", "Draw translations over messages");
         toggle("notifications", "Translate notifications");
+        toggle("online", "Use online backup");
+        text("When a language isn't downloaded yet or isn't recognized, the message is sent to Google Translate or MyMemory. Turn this off to keep everything on this phone.", 14);
     }
 
     private void openListenerSettings() { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
@@ -140,5 +143,5 @@ public class MainActivity extends Activity {
         page.addView(s);
     }
 
-    private static String name(String code) { return new Locale(code).getDisplayLanguage(); }
+    private static String name(String code) { return Translate.name(code); }
 }
